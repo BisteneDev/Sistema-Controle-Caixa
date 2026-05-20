@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load brasil %}
+
+{% block title %}Vendas | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header split">
+        <div>
+            <span class="eyebrow">Operação</span>
+            <h2>Vendas registradas</h2>
+        </div>
+        <a class="btn btn-primary" href="{% url 'vendas:venda_create' %}">Nova venda</a>
+    </div>
+
+    <form method="get" class="search-bar">
+        <input type="text" name="q" value="{{ busca }}" class="form-control" placeholder="Buscar por número, cliente ou funcionário">
+        <button type="submit" class="btn btn-secondary">Buscar</button>
+    </form>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Venda</th>
+                    <th>Responsável</th>
+                    <th>Cliente</th>
+                    <th>Pagamento</th>
+                    <th>Status</th>
+                    <th>Data</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venda in vendas %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'vendas:venda_detail' venda.pk %}">#{{ venda.pk }}</a>
+                        </td>
+                        <td>{{ venda.vendedor.get_full_name|default:venda.vendedor.username|default:'-' }}</td>
+                        <td>{{ venda.cliente|default:'Consumidor final' }}</td>
+                        <td>{{ venda.get_forma_pagamento_display }}</td>
+                        <td>{{ venda.get_status_display }}</td>
+                        <td>{{ venda.data_venda|br_datetime }}</td>
+                        <td>{{ venda.total|br_currency }}</td>
+                        <td class="actions">
+                            <a href="{% url 'vendas:venda_detail' venda.pk %}">Ver</a>
+                            {% if usuario_acesso_total %}
+                            <a href="{% url 'vendas:venda_update' venda.pk %}">Editar</a>
+                            <a href="{% url 'vendas:venda_delete' venda.pk %}">Excluir</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8">Nenhuma venda registrada.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

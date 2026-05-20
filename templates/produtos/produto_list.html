@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load brasil %}
+
+{% block title %}Produtos | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header split">
+        <div>
+            <span class="eyebrow">Catálogo</span>
+            <h2>Produtos cadastrados</h2>
+        </div>
+        <a class="btn btn-primary" href="{% url 'produtos:produto_create' %}">Novo produto</a>
+    </div>
+
+    <form method="get" class="search-bar">
+        <input type="text" name="q" value="{{ busca }}" class="form-control" placeholder="Buscar por nome, SKU ou categoria">
+        <button type="submit" class="btn btn-secondary">Buscar</button>
+    </form>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Imagem</th>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th>Compra</th>
+                    <th>Venda</th>
+                    <th>Estoque</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for produto in produtos %}
+                    <tr>
+                        <td>
+                            {% if produto.imagem_preview %}
+                                <img src="{{ produto.imagem_preview }}" alt="{{ produto.nome }}" class="product-thumb">
+                            {% else %}
+                                <div class="product-thumb placeholder">Sem foto</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ produto.nome }}</strong>
+                            <small>{{ produto.sku }}</small>
+                        </td>
+                        <td>{{ produto.categoria|default:'Sem categoria' }}</td>
+                        <td>{{ produto.preco_compra|br_currency }}</td>
+                        <td>{{ produto.preco_venda|br_currency }}</td>
+                        <td>
+                            {{ produto.estoque_atual }}
+                            {% if produto.estoque_baixo %}
+                                <span class="tag warning">Baixo</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ produto.ativo|yesno:'Ativo,Inativo' }}</td>
+                        <td class="actions">
+                            <a href="{% url 'produtos:produto_update' produto.pk %}">Editar</a>
+                            <a href="{% url 'produtos:produto_delete' produto.pk %}">Excluir</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8">Nenhum produto cadastrado.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

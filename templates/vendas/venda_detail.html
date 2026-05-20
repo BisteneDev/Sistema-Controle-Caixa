@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load brasil %}
+
+{% block title %}Venda #{{ venda.pk }} | LojaControl{% endblock %}
+
+{% block content %}
+<section class="content-grid">
+    <article class="panel">
+        <div class="panel-header split">
+            <div>
+                <span class="eyebrow">Detalhes da venda</span>
+                <h2>Venda #{{ venda.pk }}</h2>
+            </div>
+            {% if usuario_acesso_total %}
+            <a href="{% url 'vendas:venda_update' venda.pk %}" class="btn btn-secondary">Editar venda</a>
+            {% endif %}
+        </div>
+
+        <div class="detail-grid">
+            <div>
+                <span class="detail-label">Responsável</span>
+                <strong>{{ venda.vendedor.get_full_name|default:venda.vendedor.username|default:'-' }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Cliente</span>
+                <strong>{{ venda.cliente|default:'Consumidor final' }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Pagamento</span>
+                <strong>{{ venda.get_forma_pagamento_display }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Status</span>
+                <strong>{{ venda.get_status_display }}</strong>
+            </div>
+            <div>
+                <span class="detail-label">Data</span>
+                <strong>{{ venda.data_venda|br_datetime }}</strong>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel">
+        <span class="eyebrow">Resumo financeiro</span>
+        <h2>Total da venda</h2>
+        <div class="money-box">{{ venda.total|br_currency }}</div>
+        <p>Desconto aplicado: {{ venda.desconto|br_currency }}</p>
+        <p>{{ venda.observacao|default:'Sem observações registradas.' }}</p>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <span class="eyebrow">Itens</span>
+            <h2>Produtos vendidos</h2>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Quantidade</th>
+                    <th>Preço unitário</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in venda.itens.all %}
+                    <tr>
+                        <td>{{ item.produto.nome }}</td>
+                        <td>{{ item.quantidade }}</td>
+                        <td>{{ item.preco_unitario|br_currency }}</td>
+                        <td>{{ item.subtotal|br_currency }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4">Nenhum item registrado.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

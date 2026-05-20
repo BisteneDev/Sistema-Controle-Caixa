@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% load brasil %}
+
+{% block title %}Dashboard | LojaControl{% endblock %}
+
+{% block content %}
+<section class="stats-grid">
+    <article class="stat-card accent-blue">
+        <span>Total de produtos</span>
+        <strong>{{ total_produtos }}</strong>
+        <p>Catálogo ativo da loja.</p>
+    </article>
+    <article class="stat-card accent-orange">
+        <span>Total de vendas</span>
+        <strong>{{ total_vendas }}</strong>
+        <p>Histórico geral registrado.</p>
+    </article>
+    <article class="stat-card accent-green">
+        <span>Total de clientes</span>
+        <strong>{{ total_clientes }}</strong>
+        <p>Base de relacionamento da loja.</p>
+    </article>
+    <article class="stat-card accent-dark">
+        <span>Faturamento do mês</span>
+        <strong>{{ faturamento_mes|br_currency }}</strong>
+        <p>{{ estoque_baixo }} produto(s) com estoque baixo.</p>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Caixa do dia</span>
+                <h2>Movimento de hoje</h2>
+            </div>
+            <a class="btn btn-secondary" href="{% url 'caixa:resumo' %}">Abrir relatórios</a>
+        </div>
+        <div class="kpi-grid">
+            <div class="mini-kpi">
+                <span class="eyebrow">Vendas hoje</span>
+                <strong>{{ vendas_hoje }}</strong>
+            </div>
+            <div class="mini-kpi">
+                <span class="eyebrow">Faturamento hoje</span>
+                <strong>{{ faturamento_hoje|br_currency }}</strong>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Mais vendidos</span>
+                <h2>Produtos em destaque</h2>
+            </div>
+        </div>
+        <div class="stack-list">
+            {% for produto in produtos_top %}
+                <div class="stack-item">
+                    <strong>{{ produto.produto__nome }}</strong>
+                    <span>{{ produto.quantidade_total }} unidade(s) vendidas</span>
+                </div>
+            {% empty %}
+                <p>Nenhum produto vendido ainda.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Visão semanal</span>
+                <h2>Gráfico de vendas</h2>
+            </div>
+        </div>
+
+        <div class="chart">
+            {% for item in grafico_vendas %}
+                <div class="chart-column">
+                    <div class="chart-bar" style="height: {{ item.altura }}%">
+                        <span>{{ item.total|br_currency }}</span>
+                    </div>
+                    <small>{{ item.label }}</small>
+                </div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Atalhos</span>
+                <h2>Ações rápidas</h2>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <a class="action-card" href="{% url 'produtos:produto_create' %}">
+                <strong>Novo produto</strong>
+                <span>Cadastre item com estoque e preços.</span>
+            </a>
+            <a class="action-card" href="{% url 'clientes:cliente_create' %}">
+                <strong>Novo cliente</strong>
+                <span>Crie a base de atendimento da loja.</span>
+            </a>
+            <a class="action-card" href="{% url 'vendas:venda_create' %}">
+                <strong>Nova venda</strong>
+                <span>Registre itens, desconto e pagamento.</span>
+            </a>
+        </div>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <span class="eyebrow">Movimento recente</span>
+            <h2>Últimas vendas</h2>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Venda</th>
+                    <th>Cliente</th>
+                    <th>Pagamento</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venda in vendas_recentes %}
+                    <tr>
+                        <td><a href="{% url 'vendas:venda_detail' venda.pk %}">#{{ venda.pk }}</a></td>
+                        <td>{{ venda.cliente|default:'Consumidor final' }}</td>
+                        <td>{{ venda.get_forma_pagamento_display }}</td>
+                        <td>{{ venda.get_status_display }}</td>
+                        <td>{{ venda.total|br_currency }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">Nenhuma venda registrada ainda.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

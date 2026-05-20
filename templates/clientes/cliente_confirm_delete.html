@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir cliente | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel confirm-panel">
+    <span class="eyebrow">Clientes</span>
+    <h2>Excluir {{ object.nome }}?</h2>
+    <p>Essa ação remove o cliente da base de relacionamento.</p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <a href="{% url 'clientes:cliente_list' %}" class="btn btn-ghost">Voltar</a>
+        <button type="submit" class="btn btn-danger">Confirmar exclusao</button>
+    </form>
+</section>
+{% endblock %}

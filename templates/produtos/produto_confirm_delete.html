@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir produto | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel confirm-panel">
+    <span class="eyebrow">Produtos</span>
+    <h2>Excluir {{ object.nome }}?</h2>
+    <p>Essa ação remove o cadastro do produto da base.</p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <a href="{% url 'produtos:produto_list' %}" class="btn btn-ghost">Voltar</a>
+        <button type="submit" class="btn btn-danger">Confirmar exclusao</button>
+    </form>
+</section>
+{% endblock %}

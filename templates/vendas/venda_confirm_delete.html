@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir venda | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel confirm-panel">
+    <span class="eyebrow">Vendas</span>
+    <h2>Excluir venda #{{ object.pk }}?</h2>
+    <p>Os itens serão removidos e o estoque será devolvido automaticamente.</p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <a href="{% url 'vendas:venda_list' %}" class="btn btn-ghost">Voltar</a>
+        <button type="submit" class="btn btn-danger">Confirmar exclusao</button>
+    </form>
+</section>
+{% endblock %}

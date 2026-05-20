@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Excluir loja | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel confirm-panel">
+    <span class="eyebrow">Lojas</span>
+    <h2>Excluir {{ object.nome }}?</h2>
+    <p>Essa ação remove a loja e todos os dados vinculados a ela, incluindo produtos, clientes e vendas.</p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <a href="{% url 'lojas:loja_list' %}" class="btn btn-ghost">Voltar</a>
+        <button type="submit" class="btn btn-danger">Confirmar exclusão</button>
+    </form>
+</section>
+{% endblock %}

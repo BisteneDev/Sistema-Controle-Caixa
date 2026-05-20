@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo_pagina }} | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+    <div class="panel-header split wrap-mobile">
+        <div>
+            <span class="eyebrow">Personalização</span>
+            <h2>{{ titulo_bloco }}</h2>
+            <p class="section-copy">Escolha as cores da sua loja e deixe o painel com a identidade do seu negócio.</p>
+        </div>
+        <div class="theme-preview-card">
+            <span class="eyebrow">Prévia</span>
+            <div
+                class="theme-preview-shell"
+                data-theme-preview
+                style="
+                    --preview-primary: {{ form.cor_primaria.value|default:'#1f5eff' }};
+                    --preview-secondary: {{ form.cor_secundaria.value|default:'#f08b44' }};
+                    --preview-bg: {{ form.cor_fundo.value|default:'#f4efe8' }};
+                    --preview-panel: {{ form.cor_painel.value|default:'#fffaf4' }};
+                    --preview-text: {{ form.cor_texto.value|default:'#261c15' }};
+                    --preview-menu: {{ form.cor_menu.value|default:'#2a211b' }};
+                    --preview-menu-text: {{ form.cor_texto_menu.value|default:'#fff4eb' }};
+                "
+            >
+                <div class="theme-preview-sidebar"></div>
+                <div class="theme-preview-main">
+                    <div class="theme-preview-topbar"></div>
+                    <div class="theme-preview-stat"></div>
+                    <div class="theme-preview-stat alt"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="styled-form">
+        {% csrf_token %}
+        {% if form.instance.logo %}
+            <div class="image-preview-panel">
+                <img src="{{ form.instance.logo.url }}" alt="{{ form.instance.nome }}" class="product-image-preview">
+            </div>
+        {% endif %}
+
+        <div class="form-grid">
+            <div class="field-span-2">
+                <label for="{{ form.nome.id_for_label }}">{{ form.nome.label }}</label>
+                {{ form.nome }}
+                {% for error in form.nome.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+            </div>
+
+            <div class="field-span-2">
+                <label for="{{ form.logo.id_for_label }}">{{ form.logo.label }}</label>
+                {{ form.logo }}
+                {% for error in form.logo.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+            </div>
+        </div>
+
+        <div class="theme-editor-grid">
+            <div class="theme-editor-card">
+                <span class="eyebrow">Destaques</span>
+                <div class="theme-color-grid">
+                    <div>
+                        <label for="{{ form.cor_primaria.id_for_label }}">{{ form.cor_primaria.label }}</label>
+                        {{ form.cor_primaria }}
+                        {% for error in form.cor_primaria.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                    </div>
+                    <div>
+                        <label for="{{ form.cor_secundaria.id_for_label }}">{{ form.cor_secundaria.label }}</label>
+                        {{ form.cor_secundaria }}
+                        {% for error in form.cor_secundaria.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="theme-editor-card">
+                <span class="eyebrow">Tela</span>
+                <div class="theme-color-grid">
+                    <div>
+                        <label for="{{ form.cor_fundo.id_for_label }}">{{ form.cor_fundo.label }}</label>
+                        {{ form.cor_fundo }}
+                        {% for error in form.cor_fundo.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                    </div>
+                    <div>
+                        <label for="{{ form.cor_painel.id_for_label }}">{{ form.cor_painel.label }}</label>
+                        {{ form.cor_painel }}
+                        {% for error in form.cor_painel.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                    </div>
+                    <div>
+                        <label for="{{ form.cor_texto.id_for_label }}">{{ form.cor_texto.label }}</label>
+                        {{ form.cor_texto }}
+                        {% for error in form.cor_texto.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="theme-editor-card">
+                <span class="eyebrow">Menu lateral</span>
+                <div class="theme-color-grid">
+                    <div>
+                        <label for="{{ form.cor_menu.id_for_label }}">{{ form.cor_menu.label }}</label>
+                        {{ form.cor_menu }}
+                        {% for error in form.cor_menu.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                    </div>
+                    <div>
+                        <label for="{{ form.cor_texto_menu.id_for_label }}">{{ form.cor_texto_menu.label }}</label>
+                        {{ form.cor_texto_menu }}
+                        {% for error in form.cor_texto_menu.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="theme-editor-card">
+                <span class="eyebrow">Status</span>
+                <div>
+                    <label for="{{ form.ativa.id_for_label }}">{{ form.ativa.label }}</label>
+                    {{ form.ativa }}
+                    {% for error in form.ativa.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Salvar personalização</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

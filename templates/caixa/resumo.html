@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load brasil %}
+
+{% block title %}Caixa e relatórios | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header split wrap-mobile">
+        <div>
+            <span class="eyebrow">Filtros</span>
+            <h2>Período do relatório</h2>
+        </div>
+        <div class="toolbar-actions">
+            <a class="btn btn-secondary" href="{% url 'caixa:print' %}?{{ filtros_querystring }}" target="_blank" rel="noopener">Imprimir / PDF</a>
+            <a class="btn btn-primary" href="{% url 'caixa:excel' %}?{{ filtros_querystring }}">Exportar Excel</a>
+        </div>
+    </div>
+
+    <form method="get" class="report-filter-form">
+        <div class="filter-pills">
+            <a href="{% url 'caixa:resumo' %}?periodo=hoje" class="filter-pill {% if periodo == 'hoje' %}active{% endif %}">Hoje</a>
+            <a href="{% url 'caixa:resumo' %}?periodo=7dias" class="filter-pill {% if periodo == '7dias' %}active{% endif %}">7 dias</a>
+            <a href="{% url 'caixa:resumo' %}?periodo=mes" class="filter-pill {% if periodo == 'mes' %}active{% endif %}">Este mês</a>
+            <button type="submit" name="periodo" value="personalizado" class="filter-pill active-like {% if periodo == 'personalizado' %}active{% endif %}">Aplicar personalizado</button>
+        </div>
+
+        <div class="filter-grid">
+            <div>
+                <label for="id_data_inicial">Data inicial</label>
+                <input id="id_data_inicial" type="date" name="data_inicial" value="{{ data_inicial|date:'Y-m-d' }}" class="form-control">
+            </div>
+            <div>
+                <label for="id_data_final">Data final</label>
+                <input id="id_data_final" type="date" name="data_final" value="{{ data_final|date:'Y-m-d' }}" class="form-control">
+            </div>
+            <div class="filter-actions">
+                <button type="submit" name="periodo" value="personalizado" class="btn btn-primary">Filtrar</button>
+            </div>
+        </div>
+    </form>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card accent-blue">
+        <span>Período analisado</span>
+        <strong>{{ total_vendas_periodo }}</strong>
+        <p>{{ periodo_label }}</p>
+    </article>
+    <article class="stat-card accent-green">
+        <span>Faturamento</span>
+        <strong>{{ faturamento_periodo|br_currency }}</strong>
+        <p>Total das vendas finalizadas no período.</p>
+    </article>
+    <article class="stat-card accent-orange">
+        <span>Data inicial</span>
+        <strong>{{ data_inicial|date:'d/m' }}</strong>
+        <p>Início do filtro aplicado.</p>
+    </article>
+    <article class="stat-card accent-dark">
+        <span>Ticket médio</span>
+        <strong>{{ ticket_medio|br_currency }}</strong>
+        <p>Ticket médio de {{ ticket_medio|br_currency }}</p>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Produtos mais vendidos</span>
+                <h2>Ranking de saída</h2>
+            </div>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>SKU</th>
+                        <th>Quantidade</th>
+                        <th>Faturamento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in produtos_mais_vendidos %}
+                        <tr>
+                            <td>{{ item.produto__nome }}</td>
+                            <td>{{ item.produto__sku }}</td>
+                            <td>{{ item.quantidade_total }}</td>
+                            <td>{{ item.faturamento_total|br_currency }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">Ainda não existem vendas suficientes para o ranking.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <span class="eyebrow">Estoque baixo</span>
+                <h2>Itens que pedem reposição</h2>
+            </div>
+        </div>
+        <div class="stack-list">
+            {% for produto in estoque_baixo %}
+                <div class="stack-item">
+                    <strong>{{ produto.nome }}</strong>
+                    <span>{{ produto.estoque_atual }} em estoque, mínimo {{ produto.estoque_minimo }}</span>
+                </div>
+            {% empty %}
+                <p>Nenhum produto com estoque baixo no momento.</p>
+            {% endfor %}
+        </div>
+    </article>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <span class="eyebrow">Pagamentos no período</span>
+            <h2>Distribuição por forma de pagamento</h2>
+        </div>
+    </div>
+
+    <div class="payment-grid">
+        {% for item in formas_pagamento %}
+            <article class="payment-card">
+                <strong>{{ item.forma_pagamento|title }}</strong>
+                <span>{{ item.quantidade }} venda(s)</span>
+                <div>{{ item.total|br_currency }}</div>
+            </article>
+        {% empty %}
+            <p>Nenhuma venda finalizada neste período.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <span class="eyebrow">Vendas filtradas</span>
+            <h2>Detalhamento do período</h2>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Venda</th>
+                    <th>Data</th>
+                    <th>Responsável</th>
+                    <th>Cliente</th>
+                    <th>Pagamento</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venda in vendas_periodo %}
+                    <tr>
+                        <td>#{{ venda.pk }}</td>
+                        <td>{{ venda.data_venda|br_datetime }}</td>
+                        <td>{{ venda.vendedor.get_full_name|default:venda.vendedor.username|default:'-' }}</td>
+                        <td>{{ venda.cliente|default:'Consumidor final' }}</td>
+                        <td>{{ venda.get_forma_pagamento_display }}</td>
+                        <td>{{ venda.total|br_currency }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">Nenhuma venda encontrada para este período.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

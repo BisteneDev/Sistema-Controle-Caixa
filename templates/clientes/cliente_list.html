@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <div class="panel-header split">
+        <div>
+            <span class="eyebrow">Relacionamento</span>
+            <h2>Clientes cadastrados</h2>
+        </div>
+        <a class="btn btn-primary" href="{% url 'clientes:cliente_create' %}">Novo cliente</a>
+    </div>
+
+    <form method="get" class="search-bar">
+        <input type="text" name="q" value="{{ busca }}" class="form-control" placeholder="Buscar por nome, telefone ou e-mail">
+        <button type="submit" class="btn btn-secondary">Buscar</button>
+    </form>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Contato</th>
+                    <th>E-mail</th>
+                    <th>Endereço</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes %}
+                    <tr>
+                        <td>{{ cliente.nome }}</td>
+                        <td>{{ cliente.telefone|default:'-' }}</td>
+                        <td>{{ cliente.email|default:'-' }}</td>
+                        <td>{{ cliente.cidade|default:'-' }}{% if cliente.estado %}/{{ cliente.estado }}{% endif %}</td>
+                        <td class="actions">
+                            <a href="{% url 'clientes:cliente_update' cliente.pk %}">Editar</a>
+                            <a href="{% url 'clientes:cliente_delete' cliente.pk %}">Excluir</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">Nenhum cliente cadastrado.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

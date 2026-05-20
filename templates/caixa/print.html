@@ -1,0 +1,83 @@
+{% load static brasil %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impressão | Caixa e relatórios</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="print-page">
+    <main class="print-wrapper">
+        <div class="print-toolbar print-hide">
+            <a href="{% url 'caixa:resumo' %}?{{ filtros_querystring }}" class="btn btn-ghost">Voltar</a>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / salvar em PDF</button>
+        </div>
+
+        <section class="panel print-panel">
+            <div class="print-header">
+                <div>
+                    <span class="eyebrow">LojaControl</span>
+                    <h1>Relatório de caixa</h1>
+                </div>
+                <div class="print-meta">
+                    <strong>{{ periodo_label }}</strong>
+                    <span>Emitido em {{ hoje|br_date }}</span>
+                </div>
+            </div>
+
+            <div class="stats-grid print-stats">
+                <article class="stat-card accent-blue">
+                    <span>Período</span>
+                    <strong>{{ total_vendas_periodo }}</strong>
+                    <p>venda(s) finalizada(s)</p>
+                </article>
+                <article class="stat-card accent-green">
+                    <span>Faturamento</span>
+                    <strong>{{ faturamento_periodo|br_currency }}</strong>
+                    <p>Resultado do período filtrado.</p>
+                </article>
+                <article class="stat-card accent-dark">
+                    <span>Ticket médio</span>
+                    <strong>{{ ticket_medio|br_currency }}</strong>
+                    <p>Média por venda.</p>
+                </article>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Venda</th>
+                            <th>Data</th>
+                            <th>Responsável</th>
+                            <th>Cliente</th>
+                            <th>Pagamento</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for venda in vendas_periodo %}
+                            <tr>
+                                <td>#{{ venda.pk }}</td>
+                                <td>{{ venda.data_venda|br_datetime }}</td>
+                                <td>{{ venda.vendedor.get_full_name|default:venda.vendedor.username|default:'-' }}</td>
+                                <td>{{ venda.cliente|default:'Consumidor final' }}</td>
+                                <td>{{ venda.get_forma_pagamento_display }}</td>
+                                <td>{{ venda.total|br_currency }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6">Nenhuma venda encontrada para este período.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

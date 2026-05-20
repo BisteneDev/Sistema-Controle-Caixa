@@ -1,0 +1,131 @@
+{% load static brasil %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}LojaControl{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% if loja_atual %}
+    <style>
+        :root {
+            --bg: {{ loja_atual.cor_fundo }};
+            --bg-alt: {{ loja_atual.cor_painel }};
+            --panel: {{ loja_atual.cor_painel }};
+            --panel-strong: {{ loja_atual.cor_painel }};
+            --text: {{ loja_atual.cor_texto }};
+            --blue: {{ loja_atual.cor_primaria }};
+            --orange: {{ loja_atual.cor_secundaria }};
+            --sidebar-bg: {{ loja_atual.cor_menu }};
+            --sidebar-text: {{ loja_atual.cor_texto_menu }};
+            --dark: {{ loja_atual.cor_menu }};
+        }
+    </style>
+    {% endif %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                {% if loja_atual and loja_atual.logo %}
+                <img src="{{ loja_atual.logo.url }}" alt="{{ loja_atual.nome }}" class="brand-logo">
+                {% else %}
+                <div class="brand-mark">LC</div>
+                {% endif %}
+                <div>
+                    <strong>{% if loja_atual %}{{ loja_atual.nome }}{% elif usuario_master_admin %}Painel Master{% else %}LojaControl{% endif %}</strong>
+                    <span>
+                        {% if usuario_master_admin %}
+                        Administração global
+                        {% elif usuario_funcionario_vendas %}
+                        Operação de vendas
+                        {% else %}
+                        Gestão da sua loja
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                {% if usuario_master_admin %}
+                <a href="{% url 'lojas:loja_list' %}" class="{% if request.resolver_match.namespace == 'lojas' %}active{% endif %}">Lojas</a>
+                <a href="{% url 'lojas:loja_create' %}" class="{% if request.resolver_match.url_name == 'loja_create' %}active{% endif %}">Nova loja</a>
+                {% endif %}
+                {% if usuario_acesso_total %}
+                <a href="{% url 'dashboard:home' %}" class="{% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}">Dashboard</a>
+                <a href="{% url 'caixa:resumo' %}" class="{% if request.resolver_match.namespace == 'caixa' %}active{% endif %}">Caixa</a>
+                <a href="{% url 'produtos:produto_list' %}" class="{% if request.resolver_match.namespace == 'produtos' %}active{% endif %}">Produtos</a>
+                <a href="{% url 'clientes:cliente_list' %}" class="{% if request.resolver_match.namespace == 'clientes' %}active{% endif %}">Clientes</a>
+                <a href="{% url 'funcionarios:funcionario_list' %}" class="{% if request.resolver_match.namespace == 'funcionarios' %}active{% endif %}">Funcionários</a>
+                <a href="{% url 'lojas:minha_loja' %}" class="{% if request.resolver_match.namespace == 'lojas' and request.resolver_match.url_name == 'minha_loja' %}active{% endif %}">Minha loja</a>
+                {% endif %}
+                {% if not usuario_master_admin %}
+                <a href="{% url 'vendas:venda_list' %}" class="{% if request.resolver_match.namespace == 'vendas' %}active{% endif %}">Vendas</a>
+                {% endif %}
+                {% if usuario_acesso_total or usuario_master_admin %}
+                <a href="/admin/">Admin Django</a>
+                {% endif %}
+                <form method="post" action="{% url 'logout' %}" class="sidebar-logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="sidebar-logout-button">Sair</button>
+                </form>
+            </nav>
+
+            <div class="sidebar-card">
+                <span class="eyebrow">Resumo</span>
+                <h3>
+                    {% if usuario_master_admin %}
+                    Controle de usuários e lojas
+                    {% else %}
+                    Operação da loja em um só lugar
+                    {% endif %}
+                </h3>
+                {% if usuario_master_admin %}
+                <p>Cadastre novos gestores, crie lojas e organize a estrutura geral da plataforma.</p>
+                {% elif usuario_funcionario_vendas %}
+                <p>Seu perfil pode apenas registrar novas vendas e acompanhar as vendas realizadas por você.</p>
+                {% else %}
+                <p>Controle produtos, clientes, vendas e acompanhe indicadores sem sair do painel.</p>
+                {% endif %}
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <button type="button" class="sidebar-toggle" data-sidebar-toggle>Menu</button>
+                <div>
+                    <span class="eyebrow">Sistema de gestão</span>
+                    <h1>{{ titulo_pagina|default:"LojaControl" }}</h1>
+                </div>
+                <div class="topbar-user">
+                    <span class="eyebrow">Usuário logado</span>
+                    <strong>{{ user.get_full_name|default:user.username }}</strong>
+                    {% if loja_atual %}
+                    <small>{{ loja_atual.nome }}</small>
+                    {% endif %}
+                </div>
+            </header>
+
+            {% if messages %}
+                <section class="messages">
+                    {% for message in messages %}
+                        <div class="message {{ message.tags }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+        {% block content_guest %}{% endblock %}
+    {% endif %}
+
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo_pagina }} | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+    <div class="panel-header">
+        <div>
+            <span class="eyebrow">Produtos</span>
+            <h2>{{ titulo_bloco }}</h2>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="styled-form">
+        {% csrf_token %}
+        {% if form.instance.imagem_preview %}
+            <div class="image-preview-panel">
+                <img src="{{ form.instance.imagem_preview }}" alt="{{ form.instance.nome|default:'Produto' }}" class="product-image-preview">
+            </div>
+        {% endif %}
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="{% if field.name == 'descricao' %}field-span-2{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                    {% for error in field.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        <div class="form-actions">
+            <a href="{% url 'produtos:produto_list' %}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar produto</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo_pagina }} | LojaControl{% endblock %}
+
+{% block content %}
+<section class="panel form-panel">
+    <div class="panel-header split wrap-mobile">
+        <div>
+            <span class="eyebrow">Vendas</span>
+            <h2>{{ titulo_bloco }}</h2>
+        </div>
+        <div class="stack-item sale-owner-card">
+            <span class="eyebrow">Responsável pela venda</span>
+            <strong>{{ vendedor_atual }}</strong>
+        </div>
+    </div>
+
+    <form method="post" class="styled-form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="error-box">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% if formset.non_form_errors %}
+            <div class="error-box">{{ formset.non_form_errors }}</div>
+        {% endif %}
+
+        <div class="form-grid">
+            {% for field in form %}
+                {% if field.is_hidden %}
+                    {{ field }}
+                {% else %}
+                <div class="{% if field.name == 'observacao' %}field-span-2{% endif %}">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="items-header">
+            <div>
+                <span class="eyebrow">Itens da venda</span>
+                <h3>Produtos selecionados</h3>
+            </div>
+            <button type="button" class="btn btn-secondary" data-add-form>Adicionar item</button>
+        </div>
+
+        {{ formset.management_form }}
+        <div id="item-form-list" class="item-form-list">
+            {% for item_form in formset %}
+                <div class="item-form" data-form-row>
+                    {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    <div class="item-grid">
+                        <div>
+                            <label>{{ item_form.produto.label }}</label>
+                            {{ item_form.produto }}
+                            {% for error in item_form.produto.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div>
+                            <label>{{ item_form.quantidade.label }}</label>
+                            {{ item_form.quantidade }}
+                            {% for error in item_form.quantidade.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div>
+                            <label>{{ item_form.preco_unitario.label }}</label>
+                            {{ item_form.preco_unitario }}
+                            {% for error in item_form.preco_unitario.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="item-subtotal-box">
+                            <span class="detail-label">Subtotal</span>
+                            <strong class="js-row-subtotal">R$ 0,00</strong>
+                        </div>
+                        <div class="item-form-actions">
+                            {% if item_form.DELETE %}
+                                <div class="delete-field">{{ item_form.DELETE }}</div>
+                            {% endif %}
+                            <button type="button" class="btn btn-ghost" data-remove-form>Remover</button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <template id="empty-form-template">
+            <div class="item-form" data-form-row>
+                {{ formset.empty_form.id }}
+                <div class="item-grid">
+                    <div>
+                        <label>{{ formset.empty_form.produto.label }}</label>
+                        {{ formset.empty_form.produto }}
+                    </div>
+                    <div>
+                        <label>{{ formset.empty_form.quantidade.label }}</label>
+                        {{ formset.empty_form.quantidade }}
+                    </div>
+                    <div>
+                        <label>{{ formset.empty_form.preco_unitario.label }}</label>
+                        {{ formset.empty_form.preco_unitario }}
+                    </div>
+                    <div class="item-subtotal-box">
+                        <span class="detail-label">Subtotal</span>
+                        <strong class="js-row-subtotal">R$ 0,00</strong>
+                    </div>
+                    <div class="item-form-actions">
+                        <div class="delete-field">{{ formset.empty_form.DELETE }}</div>
+                        <button type="button" class="btn btn-ghost" data-remove-form>Remover</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <section class="sale-summary">
+            <article class="sale-summary-card">
+                <span class="eyebrow">Subtotal</span>
+                <strong id="sale-subtotal">R$ 0,00</strong>
+            </article>
+            <article class="sale-summary-card">
+                <span class="eyebrow">Desconto</span>
+                <strong id="sale-discount">R$ 0,00</strong>
+            </article>
+            <article class="sale-summary-card highlight">
+                <span class="eyebrow">Total a pagar</span>
+                <strong id="sale-total">R$ 0,00</strong>
+            </article>
+        </section>
+
+        <div class="form-actions">
+            <a href="{% url 'vendas:venda_list' %}" class="btn btn-ghost">Cancelar</a>
+            <button type="submit" class="btn btn-primary">Salvar venda</button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script id="product-prices" type="application/json">{{ product_prices|safe }}</script>
+{% endblock %}
